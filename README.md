@@ -3,6 +3,8 @@
 An Arduino Nano based system that protects a 5 V DC motor from abnormal voltage, high temperature and overload, and runs a cooling fan automatically.
 
 > **Warning: this project uses 230 V AC, which can kill.** Insulate all mains joints, never touch the circuit while it is plugged in, and get help from a qualified person or your lab supervisor.
+>
+> The circuit diagram does not show a fuse or mains switch. Add both before building.
 
 ## Features
 
@@ -22,7 +24,7 @@ An Arduino Nano based system that protects a 5 V DC motor from abnormal voltage,
 
 <img src="images/hardware.jpg" width="460" alt="Motor protection prototype with the LCD showing HIGH VOLTAGE and the red fault indicator lit">
 
-The LCD shows a high-voltage trip at 279 V and a motor current of 0.00 A.
+The LCD shows a high-voltage trip at 279 V (simulated in TEST mode) and a motor current of 0.00 A.
 
 ## Circuit Diagram
 
@@ -87,7 +89,7 @@ Only the built-in `Wire` library is needed (Arduino AVR Boards 1.8.3 or newer).
 
 ## Author
 
-Om, ENTC Department
+Om Bhagat, ENTC Department
 
 ## License
 
