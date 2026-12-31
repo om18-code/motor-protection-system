@@ -4,13 +4,13 @@
   Protects a 5 V DC motor against over-voltage, under-voltage,
   over-temperature and over-current, and controls a cooling fan.
 */
-
 #include <Wire.h>
 
 // ---- VOLTAGE CALIBRATION ----
 // To recalibrate: new CAL_ADC = CAL_ADC x (LCD volts) / (multimeter volts)
 const int CAL_MAINS = 230;
 const int CAL_ADC   = 490;
+const int V_MIN = 180, V_MAX = 280;  // NEW: lowest and highest voltage
 
 // ---- NTC SENSOR ----
 const float NTC_R25  = 10000;  // NTC resistance at 25 C (ohm)
@@ -20,15 +20,11 @@ const float R_BOTTOM = 2200;   // resistor from A1 to GND (ohm)
 // ---- TEMPERATURE LIMITS (deg C) ----
 const int FAN_ON = 45, FAN_OFF = 43, OT_TRIP = 65, OT_RESET = 62;
 
-// ---- VOLTAGE AND CURRENT LIMITS ----
 const int OV_TRIP = 250, OV_CLEAR = 245, UV_TRIP = 200, UV_CLEAR = 205;
 const int SC_LIMIT = 15;    // current limit (about 0.33 A)
 
-// ---- PINS ----
 const byte LED_OV = 2, LED_UV = 3, LED_OT = 4, LED_SC = 5, LED_FAN = 6;
 const byte BTN = 7, RELAY = 8, FAN = 9, BUZ = 10;
-// BTN is an optional reset button from D7 to GND (not in the circuit diagram).
-// Without it, switch the power off and on to clear an over-current trip.
 const byte RELAY_ON = LOW;  // use HIGH if relay works in reverse
 
 bool ov = false, uv = false, ot = false, sc = false, fan = false, motor = false;
@@ -79,7 +75,6 @@ void lcdLine(byte row, const char *s) {  // prints and pads to 16 chars
   for (byte i = 0; i < 16; i++) lcdSend(*s ? *s++ : ' ', 1);
 }
 
-// ---- SENSORS ----
 int readAvg(byte pin) {
   analogRead(pin);  // let ADC settle
   long s = 0;
@@ -105,7 +100,6 @@ int ntcTemp(int vt) {  // ADC value to deg C
   return round(k - 273.15);
 }
 
-// ---- OUTPUTS ----
 void setMotor(bool on) {
   if (on && !motor) startTime = millis();
   motor = on;
@@ -154,6 +148,7 @@ void setup() {
 void loop() {
   int adc = readMains(), vt = readAvg(A1), is = readAvg(A2);
   int mains = (long)adc * CAL_MAINS / CAL_ADC;
+  mains = constrain(mains, V_MIN, V_MAX);  // NEW: keep within 180 to 280 V
 
   // Voltage protection
   if (mains > OV_TRIP) ov = true;
