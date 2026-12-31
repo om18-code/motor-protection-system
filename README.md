@@ -89,7 +89,7 @@ Only the built-in `Wire` library is needed (Arduino AVR Boards 1.8.3 or newer).
 
 ## Author
 
-Om Bhagat, ENTC Department
+Om Bhagat
 
 ## License
 
